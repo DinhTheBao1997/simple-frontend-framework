@@ -1,14 +1,21 @@
 class ObjectUtils {
-    static entries(v: any) {
-        if (typeof v !== "object" || v === null || v === undefined) return [];
-        if (v instanceof Map) return v.entries();
-        return Object.entries(v);
+    static entries(obj: any) {
+        if (ObjectUtils.isEmpty(obj)) return [];
+        if (obj instanceof Map) return obj.entries();
+        return Object.entries(obj);
     }
-    static isEmpty(v: any) {
-        if (v === null || v === undefined) return true;
-        if (typeof v === "string") return v.length === 0;
-        if (v instanceof Map) return Array.from(v.entries()).length === 0;
-        if (Array.isArray(v)) return v.length === 0;
+
+    static isEmpty(value: any) {
+        if (value === null || value === undefined) return true;
+
+        if (value instanceof Date) return Number.isNaN(value.getTime());
+        if (value instanceof Map) return Array.from(value.keys()).length === 0;
+        if (Array.isArray(value)) return value.length === 0;
+
+        if (typeof value === "string") return value === "";
+        if (typeof value === "number") return Number.isNaN(value);
+        if (typeof value === "boolean") return false;
+        if (typeof value === "object") return Object.keys(value).length === 0;
         return false;
     }
 }

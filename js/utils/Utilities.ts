@@ -1,14 +1,24 @@
 class Utilities {
-    static callFunction<T = any>(func: Callback<T> | undefined, thisArg: any, argsArray: any[] = []) {
-        if (typeof func === "function") {
-            return func.apply(thisArg, argsArray);
+
+    static callFunction<T>(func: Callback<T> | string | null | undefined, thisArg: any, argsArray: any[] = []) {
+        if (typeof thisArg !== "object" || thisArg === null || thisArg === undefined) {
+            return undefined;
         }
-        return undefined;
+        if (func === null || func === undefined) {
+            return undefined;
+        }
+        const callback: Callback<T> = typeof func === "function" ? func : thisArg[func];
+        if (typeof callback !== "function") {
+            return undefined;
+        }
+        return callback.apply(thisArg, argsArray);
     }
+
     static getter(instance: any, key: any) {
         if (key === null || key === undefined || key === "") return undefined;
         return instance[key];
     }
+
     static setter(instance: any, key: any, value: any) {
         if (key === null || key === undefined || key === "") return;
         instance[key] = value;

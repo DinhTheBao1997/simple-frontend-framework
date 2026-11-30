@@ -5,6 +5,7 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "@types/lodash": "^4.17.28",
     "esbuild": "^0.28.2"
   }
 }

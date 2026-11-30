@@ -3,7 +3,7 @@ declare type Callback<T> = (...args: any[]) => T;
 declare type LifecycleHook = "onInit" | "onViewInit" | "onAfterInit";
 declare interface IComponent {
     selector: string;
-    elementRef: HTMLElement;
+    elementRef: HTMLElement | Element;
     onInit?(): void;
     getHtmlTemplate(...args: any[]): string;
     onViewInit?(): void;
@@ -14,5 +14,6 @@ declare namespace ComponentFactoryConfig {
         componentArgs?: any[];
         elementInjector?: Record<string, any> | Map<string, any>;
         lifecycleHooks?: LifecycleHook[];
+        elementRef?: HTMLElement | Element;
     }
 }

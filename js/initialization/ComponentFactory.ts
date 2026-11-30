@@ -3,12 +3,13 @@ class ComponentFactory {
         const lifecycleHooks = options.lifecycleHooks ?? [];
         const component = ComponentFactory.construct(Component, options);
         ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onInit");
-        component.elementRef = ComponentFactory.createElementRef(component);
+        component.elementRef = ComponentFactory.createElementRef(component, options);
         ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onViewInit");
         ComponentFactory.addEventListener(component);
         ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onAfterInit");
         return component;
     }
+
     static attach(parentElement: Element | null | undefined, component: IComponent) {
         if (parentElement === null || parentElement === undefined) return;
         parentElement.append(component.elementRef);
@@ -24,9 +25,9 @@ class ComponentFactory {
         return component;
     }
 
-    static createElementRef(component: IComponent) {
+    static createElementRef(component: IComponent, options: ComponentFactoryConfig.ComponentOptions) {
         const selector = component.selector;
-        const elementRef = document.createElement(selector);
+        const elementRef = options?.elementRef ? options?.elementRef : document.createElement(selector);
         const html = component.getHtmlTemplate();
         elementRef.innerHTML = html;
         return elementRef;
@@ -34,7 +35,7 @@ class ComponentFactory {
 
     static callLifecycleHook(hooks: LifecycleHook[], component: IComponent, hook: LifecycleHook) {
         if (hooks.includes(hook)) {
-            Utilities.callFunction(component[hook], component);
+            Utilities.callFunction(hook, component);
         }
     }
 
@@ -48,7 +49,7 @@ class ComponentFactory {
                 if (name.startsWith("(") && name.endsWith(")")) {
                     const method = value.split("(").shift();
                     const eventName = name.slice(1, name.length - 1);
-                    const callback = (...args: any[]) => Utilities.callFunction(Utilities.getter(component, method), component, args);
+                    const callback = (...args: any[]) => Utilities.callFunction(method, component, args);
                     if (`on${eventName}` in child) {
                         child.addEventListener(eventName, callback);
                         child.removeAttributeNode(attribute);
