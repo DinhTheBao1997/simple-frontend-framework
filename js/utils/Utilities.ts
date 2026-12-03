@@ -1,5 +1,4 @@
 class Utilities {
-
     static callFunction<T>(func: Callback<T> | string | null | undefined, thisArg: any, argsArray: any[] = []) {
         if (typeof thisArg !== "object" || thisArg === null || thisArg === undefined) {
             return undefined;
@@ -22,5 +21,17 @@ class Utilities {
     static setter(instance: any, key: any, value: any) {
         if (key === null || key === undefined || key === "") return;
         instance[key] = value;
+    }
+
+    static generateRandomId(length: number = 10) {
+        let result = "";
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        const charactersLength = characters.length;
+        let counter = 0;
+        while (counter < length) {
+            result += characters.charAt(Math.floor(Math.random() * charactersLength));;
+            counter += 1;
+        }
+        return result;
     }
 }

@@ -5,7 +5,9 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "@types/jquery": "^4.0.1",
     "@types/lodash": "^4.17.28",
+    "@types/moment": "^2.11.29",
     "esbuild": "^0.28.2"
   }
 }

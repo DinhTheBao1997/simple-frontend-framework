@@ -9,6 +9,7 @@ class EventEmitter<T> {
             subscriber.apply(null, args);
         }
     }
+
     subscribe(next: Callback<T>): void {
         this.subscribers.push(next);
     }

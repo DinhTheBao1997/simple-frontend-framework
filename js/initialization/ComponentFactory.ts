@@ -1,9 +1,10 @@
 class ComponentFactory {
-    static createComponent(Component: CLassConstructor<IComponent>, options: ComponentFactoryConfig.ComponentOptions = {}) {
+    static createComponent(Component: ClassConstructor<IComponent>, options: ComponentFactoryConfig.ComponentOptions = {}) {
         const lifecycleHooks = options.lifecycleHooks ?? [];
         const component = ComponentFactory.construct(Component, options);
         ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onInit");
         component.elementRef = ComponentFactory.createElementRef(component, options);
+        ComponentFactory.addComponentHtmlTemplate(component);
         ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onViewInit");
         ComponentFactory.addEventListener(component);
         ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onAfterInit");
@@ -15,7 +16,7 @@ class ComponentFactory {
         parentElement.append(component.elementRef);
     }
 
-    static construct(Component: CLassConstructor<IComponent>, options: ComponentFactoryConfig.ComponentOptions) {
+    static construct(Component: ClassConstructor<IComponent>, options: ComponentFactoryConfig.ComponentOptions) {
         const componentArgs = options.componentArgs ?? [];
         const injectors = ObjectUtils.entries(options.elementInjector);
         const component = new Component(...componentArgs);
@@ -28,9 +29,12 @@ class ComponentFactory {
     static createElementRef(component: IComponent, options: ComponentFactoryConfig.ComponentOptions) {
         const selector = component.selector;
         const elementRef = options?.elementRef ? options?.elementRef : document.createElement(selector);
-        const html = component.getHtmlTemplate();
-        elementRef.innerHTML = html;
         return elementRef;
+    }
+
+    static addComponentHtmlTemplate(component: IComponent) {
+        const html = component.getHtmlTemplate();
+        component.elementRef.innerHTML = html;
     }
 
     static callLifecycleHook(hooks: LifecycleHook[], component: IComponent, hook: LifecycleHook) {
@@ -47,9 +51,8 @@ class ComponentFactory {
             for (const attribute of attributes) {
                 const {name, value} = attribute;
                 if (name.startsWith("(") && name.endsWith(")")) {
-                    const method = value.split("(").shift();
                     const eventName = name.slice(1, name.length - 1);
-                    const callback = (...args: any[]) => Utilities.callFunction(method, component, args);
+                    const callback = InitializationUtils.getEventCallback(component, value);
                     if (`on${eventName}` in child) {
                         child.addEventListener(eventName, callback);
                         child.removeAttributeNode(attribute);

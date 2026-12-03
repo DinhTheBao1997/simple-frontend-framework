@@ -1,4 +1,4 @@
-declare type CLassConstructor<T> = new (...args: any[]) => T;
+declare type ClassConstructor<T> = new (...args: any[]) => T;
 declare type Callback<T> = (...args: any[]) => T;
 declare type LifecycleHook = "onInit" | "onViewInit" | "onAfterInit";
 declare interface IComponent {
@@ -16,4 +16,28 @@ declare namespace ComponentFactoryConfig {
         lifecycleHooks?: LifecycleHook[];
         elementRef?: HTMLElement | Element;
     }
+}
+declare interface TemplateRendererEventConfig {
+    method: string;
+    args: (string | {expr: string})[];
+}
+declare interface TemplateRendererConfig<T = IComponent> {
+    tag: string;
+    class?: string | string[];
+    /** attribute       -> id="abc" */
+    attrs?: Record<string, string>;
+    /** property binding     -> [title]="'Manual process'" */
+    inputs?: Record<string, string>;
+    /** event binding        -> (click)="changeRoute('x')" */
+    events?: Record<string, TemplateRendererEventConfig>;
+    text?: string;
+    children?: TemplateRendererConfig<T>[];
+    Component?: ClassConstructor<T>;
+}
+interface JQueryStatic {
+    datetimepicker?: any;
+}
+
+interface JQuery {
+    datepicker(...args: any[]): any;
 }

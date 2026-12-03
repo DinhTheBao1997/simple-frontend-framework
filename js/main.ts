@@ -1,9 +1,9 @@
 class ChildComponent implements IComponent {
     readonly elementRef: HTMLElement;
-    readonly onChange: EventEmitter<any>;
+    readonly valueChange: EventEmitter<any>;
     constructor(elementRef: HTMLElement) {
         this.elementRef = elementRef;
-        this.onChange = new EventEmitter();
+        this.valueChange = new EventEmitter();
     }
     selector = "ChildComponent";
     getHtmlTemplate(...args: any[]): string {
@@ -11,10 +11,10 @@ class ChildComponent implements IComponent {
     }
     htmlTemplate = `
         <form class="form-style">
-            <input class="form-control" (change)="doChange($event)">
+            <sff-input [type]="'date'"></sff-input>
         </form>`;
-    doChange($event: any) {
-        this.onChange.next($event)
+    doChange($event: Event) {
+        this.valueChange.next($event.target)
     }
 }
 class App implements IComponent {
@@ -28,19 +28,20 @@ class App implements IComponent {
         <div (click)="doClick($event)" class="container">
             <h1>Xin chào</h1>
         </div>
-        <ChildComponent (change)="doClick($event)" class="container"><h1>Xin chào</h1></ChildComponent>
+        <ChildComponent (valueChange)="doClick($event)" class="container"><h1>Xin chào</h1></ChildComponent>
         `;
     }
     doClick(event: Event) {
         console.log(event)
     }
+
 }
 
 const routes: Record<string, RoutingConfig> = {
     main: {
         parentSelector: "app-root",
         MainComponent: App,
-        ChildComponents: [ChildComponent],
+        ChildComponents: [ChildComponent, SffInputComponent],
     }
 }
 document.addEventListener("DOMContentLoaded", function() {
@@ -50,4 +51,5 @@ document.addEventListener("DOMContentLoaded", function() {
     const dependencies = new Map();
     dependencies.set("initializationService", service);
     service.initRoute("main", document, dependencies);
+    document.createElement("div")
 });

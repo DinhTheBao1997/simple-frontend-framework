@@ -1,8 +1,8 @@
 class RoutingConfig {
     parentSelector: string;
-    MainComponent: CLassConstructor<IComponent>;
-    ChildComponents: CLassConstructor<IComponent>[];
-    constructor(parentSelector: string, MainComponent: CLassConstructor<IComponent>, ChildComponents: CLassConstructor<IComponent>[]) {
+    MainComponent: ClassConstructor<IComponent>;
+    ChildComponents: ClassConstructor<IComponent>[];
+    constructor(parentSelector: string, MainComponent: ClassConstructor<IComponent>, ChildComponents: ClassConstructor<IComponent>[]) {
         this.parentSelector = parentSelector;
         this.MainComponent = MainComponent;
         this.ChildComponents = ChildComponents;
@@ -52,34 +52,38 @@ class InitializationService {
         ComponentFactory.attach(parentElement, mainComponent);
     }
 
-    private initMainComponent(MainComponent: CLassConstructor<IComponent>, dependencies: Map<string, any>) {
+    private initMainComponent(MainComponent: ClassConstructor<IComponent>, dependencies: Map<string, any>) {
         const component = ComponentFactory.createComponent(MainComponent, {elementInjector: dependencies});
         return component;
     }
 
-    private initChildComponents(mainComponent: IComponent, ChildComponents: CLassConstructor<IComponent>[], dependencies: Map<string, any>) {
+    private initChildComponents(mainComponent: IComponent, ChildComponents: ClassConstructor<IComponent>[], dependencies: Map<string, any>) {
         for (const ChildComponentClass of ChildComponents ?? []) {
             this.initChildComponent(mainComponent, ChildComponentClass, dependencies);
         }
     }
 
-    private initChildComponent(mainComponent: IComponent, ChildComponentClass: CLassConstructor<IComponent>, dependencies: Map<string, any>) {
+    private initChildComponent(mainComponent: IComponent, ChildComponentClass: ClassConstructor<IComponent>, dependencies: Map<string, any>) {
         const selector = this.getSelector(ChildComponentClass);
         if (!selector) {
             console.warn("Child component không có selector", ChildComponentClass.name);
             return;
         }
         for (const childElement of mainComponent.elementRef.querySelectorAll(selector)) {
-            const subComponent = ComponentFactory.createComponent(ChildComponentClass, {elementRef: childElement});
-            InitializationUtils.bindingInputBetweenComponents(mainComponent, subComponent);
-            InitializationUtils.setRefValuable(mainComponent, subComponent);
-            Utilities.callFunction("onInit", subComponent);
-            InitializationUtils.bindingOutputBetweenComponents(mainComponent, subComponent);
-            Utilities.callFunction("onAfterInit", subComponent);
+            const options = {elementRef: childElement};
+            const childComponent = ComponentFactory.construct(ChildComponentClass, options);
+            childComponent.elementRef = ComponentFactory.createElementRef(childComponent, options);
+            InitializationUtils.bindingInputBetweenComponents(mainComponent, childComponent);
+            ComponentFactory.addComponentHtmlTemplate(childComponent);
+            Utilities.callFunction("onInit", childComponent);
+            InitializationUtils.setRefValuable(mainComponent, childComponent);
+            ComponentFactory.addEventListener(childComponent);
+            InitializationUtils.bindingOutputBetweenComponents(mainComponent, childComponent);
+            Utilities.callFunction("onAfterInit", childComponent);
         }
     }
 
-    private getSelector(ComponentClass: CLassConstructor<IComponent>) {
+    private getSelector(ComponentClass: ClassConstructor<IComponent>) {
         const cache = this.selectorCache;
         if (!cache.has(ComponentClass)) {
             cache.set(ComponentClass, new ComponentClass().selector);
