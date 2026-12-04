@@ -1,4 +1,4 @@
-class HTMLElementTag {
+class HTMLDefaultElements {
     private static __objectHtmlTags = {
         "a": HTMLAnchorElement,
         "abbr": HTMLElement,
@@ -229,9 +229,9 @@ class HTMLElementTag {
         "semantics": MathMLElement,
     }
 
-    private static htmlTags = new Map<string, any>(Object.entries(HTMLElementTag.__objectHtmlTags));
+    private static htmlTags = new Map<string, any>(Object.entries(HTMLDefaultElements.__objectHtmlTags));
 
-    static isHTMLElementTag(tag: string) {
-        return HTMLElementTag.htmlTags.has(tag)
+    static isHTMLDefaultElement(tag: string) {
+        return HTMLDefaultElements.htmlTags.has(tag)
     }
 }

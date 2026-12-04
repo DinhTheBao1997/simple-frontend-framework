@@ -9,6 +9,7 @@ class SffInputComponent implements IComponent {
     private id: string = "";
     private cssClass: string | string[] = "";
     private disabled: boolean = false;
+    onChange = new EventEmitter<any>();
 
     private inputEl?: HTMLInputElement;
     private static readonly dateFormat: string = "DD/MM/YYYY";
@@ -59,10 +60,8 @@ class SffInputComponent implements IComponent {
 
     // ---------- Event listeners
 
-    private addEventListeners() {
-    }
     onValueChange(event: Event, args: string[]) {
-        console.error([event, args])
+        this.onChange.next(event, args);
     }
 
     // ---------- Public API ----------
@@ -86,7 +85,9 @@ class SffInputComponent implements IComponent {
     private initDatePicker() {
         if (this.inputEl === null || this.inputEl === undefined) return;
         const $input = $(this.inputEl);
-        const onSelect = (dateText: string, inst: any) => console.log(dateText)
+        const onSelect = (dateText: string, inst: any) => {
+            this.onChange.next(dateText);
+        }
         $input.datepicker({
             dateFormat: "dd/mm/yy",
             onSelect: onSelect

@@ -11,9 +11,10 @@ class ChildComponent implements IComponent {
     }
     htmlTemplate = `
         <form class="form-style">
-            <sff-input [type]="'date'"></sff-input>
+            <sff-input [type]="'date'" (change)="doChange($event)"></sff-input>
         </form>`;
     doChange($event: Event) {
+        console.log($event)
         this.valueChange.next($event.target)
     }
 }

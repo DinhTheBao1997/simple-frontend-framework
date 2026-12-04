@@ -53,15 +53,18 @@ class InitializationUtils {
     static getEventCallback(component: IComponent, method: string) {
         const matches = method.match(InitializationUtils.OUTPUT_PATTERN);
         if (!matches) {
-            return (...args: any[]) => (`Method không tồn tại: (${method})`);
+            return (...args: any[]) => console.warn(`Method không tồn tại: ${Utilities.getClassName(component)} ${method}`);
         }
         const [, methodName, paramStr] = matches;
         const fn: Callback<any> = Utilities.getter(component, methodName);
         if (typeof fn !== "function") {
-            return (...args: any[]) => (`Method không tồn tại: (${method})`);
+            return (...args: any[]) => console.warn(`Method không tồn tại: ${Utilities.getClassName(component)} ${method}`);
         }
         const resolvers = InitializationUtils.parseParams(paramStr, component);
-        return (evt: any) => fn.apply(component, resolvers.map((resolve) => resolve(evt)));
+        return (evt: any) => {
+            console.log(fn)
+            fn.apply(component, resolvers.map((resolve) => resolve(evt)))
+        };
     }
 
     private static processInputValue(parentComponent: IComponent, value: string) {
@@ -87,6 +90,11 @@ class InitializationUtils {
                 continue;
             }
             if (StringUtils.equalsIgnoreCase(eventName, field)) {
+                eventListener$.subscribe((evt: any) => fn(evt));
+                return 1;
+            }
+            if (StringUtils.equalsIgnoreCase(`on${eventName}`, field)) {
+                console.log([eventListener$, eventName, field, parentComponent, method])
                 eventListener$.subscribe((evt: any) => fn(evt));
                 return 1;
             }

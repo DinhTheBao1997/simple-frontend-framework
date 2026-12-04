@@ -50,13 +50,14 @@ class ComponentFactory {
             const attributes = child.attributes;
             for (const attribute of attributes) {
                 const {name, value} = attribute;
+                const tag = child.localName;
+                if (!HTMLDefaultElements.isHTMLDefaultElement(tag)) {
+                    continue;
+                }
                 if (name.startsWith("(") && name.endsWith(")")) {
                     const eventName = name.slice(1, name.length - 1);
-                    const callback = InitializationUtils.getEventCallback(component, value);
-                    const tag = child.localName;
-                    const isRegisteredCustomElement = Boolean(customElements.get(tag));
-                    console.log([tag, isRegisteredCustomElement])
                     if (`on${eventName}` in child) {
+                        const callback = InitializationUtils.getEventCallback(component, value);
                         child.addEventListener(eventName, callback);
                         child.removeAttributeNode(attribute);
                     }

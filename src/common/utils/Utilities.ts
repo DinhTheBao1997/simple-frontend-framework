@@ -18,6 +18,12 @@ class Utilities {
         return instance[key];
     }
 
+    static getClassName(instance: any) {
+        const proto = instance.__proto__ ?? instance.prototype;
+        if (!proto) return undefined;
+        return proto?.constructor?.name;
+    }
+
     static setter(instance: any, key: any, value: any) {
         if (key === null || key === undefined || key === "") return;
         instance[key] = value;
