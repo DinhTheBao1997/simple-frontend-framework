@@ -1,17 +1,18 @@
 // Thêm đường dẫn file js mới vào đây. Không cần restart server.
 module.exports = [
-  'src/patterns/EventEmitter.ts',
+  'src/common/patterns/EventEmitter.ts',
+  'src/core/types/tags.index.ts',
 
-  'src/utils/Utilities.ts',
-  'src/utils/ObjectUtils.ts',
-  'src/utils/DOMUtils.ts',
-  'src/utils/StringUtils.ts',
+  'src/common/utils/Utilities.ts',
+  'src/common/utils/ObjectUtils.ts',
+  'src/common/utils/DOMUtils.ts',
+  'src/common/utils/StringUtils.ts',
 
-  'src/form/SffInputComponent.ts',
+  'src/core/initialization/InitializationUtils.ts',
+  'src/core/initialization/ComponentFactory.ts',
+  'src/core/initialization/TemplateRenderer.ts',
+  'src/core/initialization/InitializationService.ts',
 
-  'src/initialization/InitializationUtils.ts',
-  'src/initialization/ComponentFactory.ts',
-  'src/initialization/TemplateRenderer.ts',
-  'src/initialization/InitializationService.ts',
+  'src/common/form/SffInputComponent.ts',
   'src/main.ts',
 ];
