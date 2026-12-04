@@ -7,5 +7,5 @@
     "isolatedModules": false,
     "types": ["lodash", "moment", "jquery"]
   },
-  "include": ["js/**/*.ts"]
+  "include": ["src/**/*.ts"]
 }

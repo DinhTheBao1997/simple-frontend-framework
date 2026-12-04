@@ -29,9 +29,9 @@ http.createServer((req, res) => {
     return res.end(html);
   }
 
-  if (url.startsWith('/js/')) {
+  if (url.startsWith('/src/')) {
     const file = path.join(ROOT, url);
-    if (!file.startsWith(path.join(ROOT, 'js'))) { res.writeHead(403); return res.end(); }
+    if (!file.startsWith(path.join(ROOT, 'src'))) { res.writeHead(403); return res.end(); }
     return fs.readFile(file, 'utf8', (err, data) => {
       if (err) { res.writeHead(404); return res.end('Not found'); }
       // File .ts: dịch sang JS ngay lúc trả về
