@@ -9,7 +9,7 @@ class SffInputComponent implements IComponent {
     private id: string = "";
     private cssClass: string | string[] = "";
     private disabled: boolean = false;
-    onChange = new EventEmitter<any>();
+    onChange = new SffEventEmitter<any>();
 
     private inputEl?: HTMLInputElement;
     private static readonly dateFormat: string = "DD/MM/YYYY";
@@ -30,8 +30,8 @@ class SffInputComponent implements IComponent {
         const defaultClass = this.isCheckbox ? "form-check-input" : "form-control";
         const cssClasses = this.getCssClasses(defaultClass);
         const type = this.isCheckbox ? "checkbox" : "text";
-        const id = this.id ? this.id : Utilities.generateRandomId();
-        this.value = ObjectUtils.isEmpty(this.defaultValue) ? null : this.defaultValue;
+        const id = this.id ? this.id : SffUtilities.generateRandomId();
+        this.value = SffObjectUtils.isEmpty(this.defaultValue) ? null : this.defaultValue;
         const attrs: Record<string, any> = { id: id, type: type };
         const events: Record<string, any> | undefined = this.isDate ? undefined : {"change": {method: "onValueChange", args: [{expr: "$event"}, "Hello args"],}};
         const config: TemplateRendererConfig<SffInputComponent> = {
@@ -40,7 +40,7 @@ class SffInputComponent implements IComponent {
             attrs: attrs,
             events: events
         };
-        return TemplateRenderer.render(config);
+        return SffTemplateRenderer.render(config);
     }
 
     // ---------- Lifecycle ----------

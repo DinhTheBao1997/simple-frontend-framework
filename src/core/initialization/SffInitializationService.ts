@@ -1,4 +1,4 @@
-class RoutingConfig {
+class SffRoutingConfig {
     parentSelector: string;
     MainComponent: ClassConstructor<IComponent>;
     ChildComponents: ClassConstructor<IComponent>[];
@@ -8,38 +8,38 @@ class RoutingConfig {
         this.ChildComponents = ChildComponents;
     }
 }
-class RoutingService {
-    private readonly routes: Map<string, RoutingConfig>;
+class SffRoutingService {
+    private readonly routes: Map<string, SffRoutingConfig>;
     constructor() {
         this.routes = new Map();
     }
 
-    addRoute(route: string, routeConfig: RoutingConfig) {
+    addRoute(route: string, routeConfig: SffRoutingConfig) {
         if (this.routes.has(route)) {
             console.warn(`Route ${route} already existed.`);
         }
         this.routes.set(route, routeConfig);
     }
 
-    addRoutes(routes: Record<string, RoutingConfig>) {
+    addRoutes(routes: Record<string, SffRoutingConfig>) {
         for (const [route, routeConfig] of Object.entries(routes)) {
             this.addRoute(route, routeConfig);
         }
     }
 
-    getRoute(route: string): RoutingConfig {
+    getRoute(route: string): SffRoutingConfig {
         if (this.routes.has(route)) {
-            return this.routes.get(route) as RoutingConfig;
+            return this.routes.get(route) as SffRoutingConfig;
         }
         throw new Error(`Route ${route} does not exist`);
     }
 }
 
-class InitializationService {
-    private readonly routingService: RoutingService;
+class SffInitializationService {
+    private readonly routingService: SffRoutingService;
     private readonly selectorCache: WeakMap<any, string>;
 
-    constructor(routingService: RoutingService) {
+    constructor(routingService: SffRoutingService) {
         this.routingService = routingService;
         this.selectorCache = new WeakMap();
     }
@@ -49,12 +49,12 @@ class InitializationService {
         const parentElement = rootElement.querySelector(routeConfig.parentSelector);
         const mainComponent = this.initMainComponent(routeConfig.MainComponent, dependencies);
         this.initChildComponents(mainComponent, routeConfig.ChildComponents ?? [], dependencies);
-        DOMUtils.removeChildNodes(parentElement);
-        ComponentFactory.attach(parentElement, mainComponent);
+        SffDOMUtils.removeChildNodes(parentElement);
+        SffComponentFactory.attach(parentElement, mainComponent);
     }
 
     private initMainComponent(MainComponent: ClassConstructor<IComponent>, dependencies: Map<string, any>) {
-        return ComponentFactory.createComponent(MainComponent, { elementInjector: dependencies });
+        return SffComponentFactory.createComponent(MainComponent, { elementInjector: dependencies });
     }
 
     /**
@@ -85,19 +85,20 @@ class InitializationService {
         dependencies: Map<string, any>,
     ) {
         const options = { elementRef: childElement };
-        const childComponent = ComponentFactory.construct(ChildComponentClass, options);
-        childComponent.elementRef = ComponentFactory.createElementRef(childComponent, options);
-        InitializationUtils.bindingInputBetweenComponents(owner, childComponent);
-        ComponentFactory.addComponentHtmlTemplate(childComponent);
-        Utilities.callFunction("onInit", childComponent);
-        InitializationUtils.setRefValuable(owner, childComponent);
-        ComponentFactory.addEventListener(childComponent);
-        InitializationUtils.bindingOutputBetweenComponents(owner, childComponent);
+        const childComponent = SffComponentFactory.construct(ChildComponentClass, options);
+        childComponent.elementRef = SffComponentFactory.createElementRef(childComponent, options);
+        AlpineBridge.register(childComponent);
+        SffInitializationUtils.bindingInputBetweenComponents(owner, childComponent);
+        SffComponentFactory.addComponentHtmlTemplate(childComponent);
+        SffUtilities.callFunction("onInit", AlpineBridge.reactive(childComponent));
+        SffInitializationUtils.setRefValuable(owner, childComponent);
+        SffComponentFactory.addEventListener(childComponent);
+        SffInitializationUtils.bindingOutputBetweenComponents(owner, childComponent);
 
         // Template của con đã render → khởi tạo con của nó, owner = childComponent
         this.initChildComponents(childComponent, ChildComponents, dependencies);
 
-        Utilities.callFunction("onAfterInit", childComponent);
+        SffUtilities.callFunction("onAfterInit", childComponent);
     }
 
     /** el là con trực tiếp của host nếu giữa chúng không có thẻ component nào khác */

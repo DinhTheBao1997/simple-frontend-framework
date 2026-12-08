@@ -1,7 +1,7 @@
-class DOMUtils {
+class SffDOMUtils {
     static removeChildNodes(parentElement: Element | null | undefined) {
         if (parentElement === null || parentElement === undefined) return;
-        Utilities.callFunction(parentElement.replaceChildren, parentElement);
+        SffUtilities.callFunction(parentElement.replaceChildren, parentElement);
     }
 
     static addEventListener<K extends keyof HTMLElementEventMap>(element: Element | undefined, type: K, listener: (ev: HTMLElementEventMap[K]) => any): void {

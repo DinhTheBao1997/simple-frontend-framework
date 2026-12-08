@@ -1,4 +1,4 @@
-class Utilities {
+class SffUtilities {
     static callFunction<T>(func: Callback<T> | string | null | undefined, thisArg: any, argsArray: any[] = []) {
         if (typeof thisArg !== "object" || thisArg === null || thisArg === undefined) {
             return undefined;

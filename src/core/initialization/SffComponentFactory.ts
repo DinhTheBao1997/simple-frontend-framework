@@ -1,13 +1,14 @@
-class ComponentFactory {
+class SffComponentFactory {
     static createComponent(Component: ClassConstructor<IComponent>, options: ComponentFactoryConfig.ComponentOptions = {}) {
         const lifecycleHooks = options.lifecycleHooks ?? [];
-        const component = ComponentFactory.construct(Component, options);
-        ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onInit");
-        component.elementRef = ComponentFactory.createElementRef(component, options);
-        ComponentFactory.addComponentHtmlTemplate(component);
-        ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onViewInit");
-        ComponentFactory.addEventListener(component);
-        ComponentFactory.callLifecycleHook(lifecycleHooks, component, "onAfterInit");
+        const component = SffComponentFactory.construct(Component, options);
+        SffComponentFactory.callLifecycleHook(lifecycleHooks, component, "onInit");
+        component.elementRef = SffComponentFactory.createElementRef(component, options);
+        AlpineBridge.register(component);
+        SffComponentFactory.addComponentHtmlTemplate(component);
+        SffComponentFactory.callLifecycleHook(lifecycleHooks, component, "onViewInit");
+        SffComponentFactory.addEventListener(component);
+        SffComponentFactory.callLifecycleHook(lifecycleHooks, component, "onAfterInit");
         return component;
     }
 
@@ -18,10 +19,10 @@ class ComponentFactory {
 
     static construct(Component: ClassConstructor<IComponent>, options: ComponentFactoryConfig.ComponentOptions) {
         const componentArgs = options.componentArgs ?? [];
-        const injectors = ObjectUtils.entries(options.elementInjector);
+        const injectors = SffObjectUtils.entries(options.elementInjector);
         const component = new Component(...componentArgs);
         for (const [k, v] of injectors) {
-            Utilities.setter(component, k, v);
+            SffUtilities.setter(component, k, v);
         }
         return component;
     }
@@ -39,7 +40,7 @@ class ComponentFactory {
 
     static callLifecycleHook(hooks: LifecycleHook[], component: IComponent, hook: LifecycleHook) {
         if (hooks.includes(hook)) {
-            Utilities.callFunction(hook, component);
+            SffUtilities.callFunction(hook, AlpineBridge.reactive(component));
         }
     }
 
@@ -57,7 +58,7 @@ class ComponentFactory {
                 if (name.startsWith("(") && name.endsWith(")")) {
                     const eventName = name.slice(1, name.length - 1);
                     if (`on${eventName}` in child) {
-                        const callback = InitializationUtils.getEventCallback(component, value);
+                        const callback = SffInitializationUtils.getEventCallback(component, value);
                         child.addEventListener(eventName, callback);
                         child.removeAttributeNode(attribute);
                     }

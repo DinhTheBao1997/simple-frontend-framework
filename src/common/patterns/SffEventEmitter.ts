@@ -1,4 +1,4 @@
-class EventEmitter<T> {
+class SffEventEmitter<T> {
     private readonly subscribers: Callback<T>[];
     constructor() {
         this.subscribers = [];

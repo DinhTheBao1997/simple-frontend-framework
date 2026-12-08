@@ -1,4 +1,4 @@
-class InitializationUtils {
+class SffInitializationUtils {
     /** Cú pháp output: `method` hoặc `method(a, 'literal', $event)` */
     private static readonly OUTPUT_PATTERN = /^(\w+)\s*(?:\(([^)]*)\))?$/;
 
@@ -7,17 +7,17 @@ class InitializationUtils {
     }
 
     static bindingInputBetweenComponents(parentComponent: IComponent, childComponent: IComponent) {
-        const inputs = InitializationUtils.getInputAttributes(childComponent.elementRef);
+        const inputs = SffInitializationUtils.getInputAttributes(childComponent.elementRef);
         for (const [key, value] of Object.entries(inputs)) {
-            const inputValue = InitializationUtils.processInputValue(parentComponent, value);
-            Utilities.setter(childComponent, key, inputValue);
+            const inputValue = SffInitializationUtils.processInputValue(parentComponent, value);
+            SffUtilities.setter(childComponent, key, inputValue);
         }
     }
 
     static bindingOutputBetweenComponents(parentComponent: IComponent, childComponent: IComponent) {
-        const outputs = InitializationUtils.getOutputAttributes(childComponent.elementRef);
+        const outputs = SffInitializationUtils.getOutputAttributes(childComponent.elementRef);
         for (const [eventName, eventValue] of Object.entries(outputs)) {
-            const r = InitializationUtils.processEventEmitter(parentComponent, childComponent, eventName, eventValue);
+            const r = SffInitializationUtils.processEventEmitter(parentComponent, childComponent, eventName, eventValue);
             if (r === 1) childComponent.elementRef.removeAttribute(`(${eventName})`);
         }
     }
@@ -25,7 +25,7 @@ class InitializationUtils {
     static setRefValuable(parentComponent: IComponent, childComponent: IComponent) {
         const ref = childComponent.elementRef.getAttribute("ref");
         if (ref) {
-            Utilities.setter(parentComponent, ref, childComponent);
+            SffUtilities.setter(parentComponent, ref, childComponent);
         }
     }
 
@@ -43,57 +43,57 @@ class InitializationUtils {
             .map((p) => p.trim())
             .map((p) => {
                 if (p === "$event") return (evt: any) => evt;
-                const literal = InitializationUtils.parseStringLiteral(p);
+                const literal = SffInitializationUtils.parseStringLiteral(p);
                 if (literal !== undefined) return () => literal;
-                return () => Utilities.getter(component, p) ?? p;
+                return () => SffUtilities.getter(component, p) ?? p;
             });
     }
 
     
     static getEventCallback(component: IComponent, method: string) {
-        const matches = method.match(InitializationUtils.OUTPUT_PATTERN);
+        const matches = method.match(SffInitializationUtils.OUTPUT_PATTERN);
         if (!matches) {
-            return (...args: any[]) => console.warn(`Method không tồn tại: ${Utilities.getClassName(component)} ${method}`);
+            return (...args: any[]) => console.warn(`Method không tồn tại: ${SffUtilities.getClassName(component)} ${method}`);
         }
         const [, methodName, paramStr] = matches;
-        const fn: Callback<any> = Utilities.getter(component, methodName);
+        const fn: Callback<any> = SffUtilities.getter(component, methodName);
         if (typeof fn !== "function") {
-            return (...args: any[]) => console.warn(`Method không tồn tại: ${Utilities.getClassName(component)} ${method}`);
+            return (...args: any[]) => console.warn(`Method không tồn tại: ${SffUtilities.getClassName(component)} ${method}`);
         }
-        const resolvers = InitializationUtils.parseParams(paramStr, component);
+        const resolvers = SffInitializationUtils.parseParams(paramStr, component);
         return (evt: any) => {
-            console.log(fn)
-            fn.apply(component, resolvers.map((resolve) => resolve(evt)))
+            // Gọi qua reactive proxy để Alpine thấy thay đổi state và re-render
+            fn.apply(AlpineBridge.reactive(component), resolvers.map((resolve) => resolve(evt)))
         };
     }
 
     private static processInputValue(parentComponent: IComponent, value: string) {
-        if (typeof value !== "string" || ObjectUtils.isEmpty(value)) {
+        if (typeof value !== "string" || SffObjectUtils.isEmpty(value)) {
             return value;
         }
         const trimmed = value.trim();
-        const literal = InitializationUtils.parseStringLiteral(trimmed);
+        const literal = SffInitializationUtils.parseStringLiteral(trimmed);
         if (literal !== undefined) return literal;
         if (trimmed === "true") return true;
         if (trimmed === "false") return false;
-        return Utilities.getter(parentComponent, trimmed);
+        return SffUtilities.getter(parentComponent, trimmed);
     }
 
     private static processEventEmitter(parentComponent: IComponent, childComponent: IComponent, eventName: string, method: string) {
-        const fn: Callback<any> | undefined = InitializationUtils.getEventCallback(parentComponent, method);
+        const fn: Callback<any> | undefined = SffInitializationUtils.getEventCallback(parentComponent, method);
         if (typeof fn !== "function") {
             console.warn(`Method không tồn tại: (${method})`);
             return 0;
         }
         for (const [field, eventListener$] of Object.entries(childComponent)) {
-            if (!(eventListener$ instanceof EventEmitter)) {
+            if (!(eventListener$ instanceof SffEventEmitter)) {
                 continue;
             }
-            if (StringUtils.equalsIgnoreCase(eventName, field)) {
+            if (SffStringUtils.equalsIgnoreCase(eventName, field)) {
                 eventListener$.subscribe((evt: any) => fn(evt));
                 return 1;
             }
-            if (StringUtils.equalsIgnoreCase(`on${eventName}`, field)) {
+            if (SffStringUtils.equalsIgnoreCase(`on${eventName}`, field)) {
                 console.log([eventListener$, eventName, field, parentComponent, method])
                 eventListener$.subscribe((evt: any) => fn(evt));
                 return 1;

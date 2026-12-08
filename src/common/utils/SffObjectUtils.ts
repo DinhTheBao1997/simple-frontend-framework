@@ -1,6 +1,6 @@
-class ObjectUtils {
+class SffObjectUtils {
     static entries(obj: any) {
-        if (ObjectUtils.isEmpty(obj)) return [];
+        if (SffObjectUtils.isEmpty(obj)) return [];
         if (obj instanceof Map) return obj.entries();
         return Object.entries(obj);
     }

@@ -1,9 +1,9 @@
 class ChildComponent implements IComponent {
     readonly elementRef: HTMLElement;
-    readonly valueChange: EventEmitter<any>;
+    readonly valueChange: SffEventEmitter<any>;
     constructor(elementRef: HTMLElement) {
         this.elementRef = elementRef;
-        this.valueChange = new EventEmitter();
+        this.valueChange = new SffEventEmitter();
     }
     selector = "ChildComponent";
     getHtmlTemplate(...args: any[]): string {
@@ -29,8 +29,19 @@ class App implements IComponent {
         <div (click)="doClick($event)" class="container">
             <h1>Xin chào</h1>
         </div>
+        <div class="container">
+            <!-- Alpine đọc trực tiếp field/method của component -->
+            <p>Count: <span x-text="count"></span></p>
+            <button @click="count++">+1 (Alpine)</button>
+            <button (click)="increase()">+1 (framework)</button>
+            <p x-show="count >= 3">Đã bấm từ 3 lần trở lên</p>
+        </div>
         <ChildComponent (valueChange)="doClick($event)" class="container"><h1>Xin chào</h1></ChildComponent>
         `;
+    }
+    count = 0;
+    increase() {
+        this.count++;
     }
     doClick(event: Event) {
         console.log(event)
@@ -38,7 +49,7 @@ class App implements IComponent {
 
 }
 
-const routes: Record<string, RoutingConfig> = {
+const routes: Record<string, SffRoutingConfig> = {
     main: {
         parentSelector: "app-root",
         MainComponent: App,
@@ -46,9 +57,9 @@ const routes: Record<string, RoutingConfig> = {
     }
 }
 document.addEventListener("DOMContentLoaded", function() {
-    const  routingService = new RoutingService();
+    const  routingService = new SffRoutingService();
     routingService.addRoutes(routes);
-    const service = new InitializationService(routingService);
+    const service = new SffInitializationService(routingService);
     const dependencies = new Map();
     dependencies.set("initializationService", service);
     service.initRoute("main", document, dependencies);
