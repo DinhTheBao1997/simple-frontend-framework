@@ -2,12 +2,16 @@
   "name": "myapp",
   "version": "1.0.0",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node build.js"
   },
   "dependencies": {
     "@types/jquery": "^4.0.1",
     "@types/lodash": "^4.17.28",
     "@types/moment": "^2.11.29",
     "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
